@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="be">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="stylePr.css">
+  <title>Народныя святы Беларусі</title>
+</head>
+<body>
+  <header class="header">
+    <h1 class="brand">Народныя святы Беларусі</h1>
+  </header>
+
+  <nav class="navigation">
+    <button class="burger" id="burger-btn" aria-label="Меню" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <a href="#home" class="nav-link is-active" data-target="home">Галоўная</a>
+      <a href="#news" class="nav-link" data-target="news">Навіны</a>
+      <a href="#menu" class="nav-link" data-target="menu">Меню</a>
+      <a href="#Sign-upForEveningGatherings" class="nav-link" data-target="Sign-upForEveningGatherings">Запіс на вячоркі</a>
+            <a href="#account" class="nav-link nav-avatar" data-target="account" aria-label="Личный кабинет" title="Личный кабинет">АК</a>
+      <button id="header-logout-btn" class="nav-link" style="display: none; background: none; border: none; color: #ff5a5a; font-weight: bold; cursor: pointer; padding: 8px 4px;">Выйти</button>
+    </div>
+  </nav>
+
+  <main class="page">
+    <section class="section" id="section-home">
+      <div class="map-scroll">
+        <div class="map">
+          <canvas id="route-canvas" class="route-canvas"></canvas>
+          <button class="route-toggle" id="route-toggle" hidden>Скрыть маршрут</button>
+          <img src="plan.jpg" class="plan" alt="Карта">
+
+          <button class="pin" style="left: 80%; top: 80%;" data-id="1">Купалле</button>
+          <div class="popup" id="popup-1">
+            <div class="popup__card">
+              <img src="5222225485553674726.jpg" alt="Купалле" class="popup__img">
+              <div class="popup__content">
+                <h3 class="popup__title">Купалле</h3>
+                <p class="popup__text">скульптура «купалле»: абстрактная или символическая композицция из архитектурного бетона, в форме женщины с венком на голове, выполняющую традиционный обряд магического праздника на реке</p>
+              </div>
+              <img src="5222225485553674727.jpg" alt="папараць - кветка" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">скульптура «папараць - кветка»: скульптура мифического цветка папоротника, выполненная из бетона с возможностью внутренней подсветки. в ночь на купалле становится главным фотографируемым объектом и символом исполнения желаний. детская площадка «игровой островок»: комплексная площадка с горками, канатами, веревочными городками и интерактивными игровыми панелями</p>
+              </div>
+              <img src="5346125366373850783.jpg" alt="Купалле" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">зона релаксации «коконы»: пять кресел-коконов, подвешенных или стоящих на резиновом покрытии. Два из них интегрированы в начало «босоногой тропы» - дорожки с различными природными наполнителями (кора, песок, галька, шишки, трава), предлагающей тактильную терапию и прямое соединение с землей.</p>
+              </div>
+              <button class="popup__close" aria-label="Закрыць">×</button>
+            </div>
+          </div>
+
+          <button class="pin" style="left: 30%; top: 80%;" data-id="2">Багач</button>
+          <div class="popup" id="popup-2">
+            <div class="popup__card">
+              <img src="5222225485553674725.jpg" alt="Багач" class="popup__img">
+              <div class="popup__content">
+                <h3 class="popup__title">Багач</h3>
+                <p class="popup__text">скульптура «багач»: монументальная композиция из архитектурного бетона - стилизованный рог изобилия или сноп с дарами природы (фрукты, овощи, колосья); символ благодарности земле.</p>
+              </div>
+              <div class="popup__content">
+                <img src="5346125366373850782.jpg" alt="Фудкорт" class="popup__img">
+                <p class="popup__text">фудкорт «багач»: пространство с модульными павильонами для традиционных блюд (драники, колдуны, сбитень), мобильным фургоном для сезонных предложений и общей зоной со столами и стульями в белорусском орнаменте (дерево и ковка).</p>
+                <button class="popup__link-btn" data-goto="menu">Перейти в меню</button>
+              </div>
+              <img src="5346125366373850788.jpg" alt="Беседки" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">зона тихого отдыха: 5 квадратных полуоткрытых беседок (три стороны с занавесками, одна глухая стена), внутри - плетёные кресла из ротанга, настил из террасной доски: место для уединения, чтения и бесед.</p>
+              </div>
+              <button class="popup__close" aria-label="Закрыць">×</button>
+            </div>
+          </div>
+
+          <button class="pin" style="left: 75%; top: 30%;" data-id="3">Масленіца</button>
+          <div class="popup" id="popup-3">
+            <div class="popup__card">
+              <img src="5222225485553674724.jpg" alt="Масленіца" class="popup__img">
+              <div class="popup__content">
+                <h3 class="popup__title">Масленіца</h3>
+                <p class="popup__text">выразительная скульптура из архитектурного бетона, изображающая женщину в традиционном белорусском костюме передаёт дух народного гуляния.</p>
+              </div>
+              <img src="5346125366373850792.jpg" alt="скейт-парк" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">скейт-парк: профессионально спроектированная зона для скейтбординга, роллерблейдинга и велотриала с радиусами, фанбоксами и рейлами. покрытие - гладкий бетон.</p>
+              </div>
+              <button class="popup__close" aria-label="Закрыць">×</button>
+            </div>
+          </div>
+
+          <button class="pin" style="left: 20%; top: 25%;" data-id="4">Каляды</button>
+          <div class="popup" id="popup-4">
+            <div class="popup__card">
+              <img src="5222225485553674729.jpg" alt="Каляды" class="popup__img">
+              <div class="popup__content">
+                <h3 class="popup__title">Каляды</h3>
+                <p class="popup__text">скульптура «колядование»: композиция из архитектурного бетона – ряженые колядовщики с традиционными атрибутами.</p>
+              </div>
+              <img src="5222225485553674728.jpg" alt="Калядная зорка" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">скульптура «калядная зорка»: скульптура в форме вифлеемской звезды (абстрактная или фигуративная), из архитектурного бетона.</p>
+              </div>
+              <img src="5346125366373850779.jpg" alt="в стране пони" class="popup__img">
+              <div class="popup__content">
+                <p class="popup__text">Детская площадка «в стране пони»: песчаное покрытие, качалки-пони, низкие лабиринты-конюшни, игровые элементы с фольклорными лесными существами.</p>
+              </div>
+              <button class="popup__close" aria-label="Закрыць">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="news-block">
+        <h2 class="news-block__title">Навіны</h2>
+      </div>
+    </section>
+
+    <section class="section" id="section-news" hidden>
+      <h2 class="section__title">Навіны</h2>
+      <button class="moderator-only btn-add" id="btn-add-news" style="display: none; margin-bottom: 20px;">Добавить новость</button>
+      <button class="moderator-only btn-add" id="btn-featured-news" style="display: none; margin-bottom: 20px;">Выбрать главные новости</button>
+    </section>
+
+    <section class="section" id="section-menu" hidden>
+      <h2 class="section__title">Меню</h2>
+      <button class="moderator-only btn-add" id="btn-add-menu" style="display: none; margin-bottom: 20px;"> Добавить блюдо</button>
+
+    </section>
+
+    <section class="section" id="section-Sign-upForEveningGatherings" hidden>
+      <h2 class="section__title">Запіс на вячоркі</h2>
+      <button class="moderator-only btn-add" id="btn-add-event" style="display: none; margin-bottom: 20px;">Добавить мероприятие</button>
+      <div class="events-list" id="events-list"></div>
+      <p class="section__empty-text" id="events-empty">Тут пакуль пуста.</p>
+    </section>
+
+    <section class="section section--empty" id="section-account" hidden>
+      <h2 class="section__title">Асабісты кабінет</h2>
+      
+      <div class="user-profile" id="user-profile">
+  <h3 id="user-nickname">Привет!</h3>
+  <p id="user-email"></p>
+  <button id="btn-logout" hidden>Выйти</button>
+</div>
+
+<div class="auth-form" id="auth-form">
+  <h3>Вход / Регистрация</h3>
+  <input type="email" id="auth-email" placeholder="Email" required>
+  <input type="password" id="auth-password" placeholder="Пароль" required>
+  <button id="btn-login">Войти</button>
+  <button id="btn-register">Зарегистрироваться</button>
+  <p id="auth-status"></p>
+</div>
+
+      <div class="account-routes">
+        <h3 class="account-routes__title">Мои маршруты</h3>
+        <div class="account-routes__list" id="saved-routes-list">
+          <p class="account-routes__empty" id="saved-routes-empty">Пакуль няма захаваных маршрутаў.</p>
+        </div>
+      </div>
+      
+      <div class="account-photo">
+        <button class="account-photo__upload" id="upload-photo-btn">Загрузить фото</button>
+        <input type="file" id="photo-input" accept="image/*" multiple hidden>
+        <div class="account-photo__gallery" id="photo-gallery"></div>
+      </div>
+
+      <p class="section__empty-text">Тут пакуль пуста.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Для сувязі напішыце нам на пошту:
+    <a href="mailto:info@example.com" class="footer__mail">info@example.com</a>
+    <button class="helper" aria-label="Помощник">ИИ-помощник</button>
+  </footer>
+
+  <div class="photo-viewer" id="photo-viewer" aria-hidden="true">
+    <div class="photo-viewer__overlay" data-close-photo></div>
+    <div class="photo-viewer__box">
+      <img src="" alt="Фото полностью" class="photo-viewer__img" id="photo-viewer-img">
+      <button class="photo-viewer__delete" id="photo-delete-btn">Удалить фото</button>
+      <button class="photo-viewer__close" data-close-photo aria-label="Закрыць">×</button>
+    </div>
+  </div>
+
+  <div class="ai-modal" id="ai-modal" aria-hidden="true">
+    <div class="ai-modal__overlay" data-close></div>
+    <div class="ai-modal__window" role="dialog" aria-modal="true" aria-labelledby="ai-title">
+      <button class="ai-modal__close" data-close aria-label="Закрыць">×</button>
+      <h2 class="ai-modal__title" id="ai-title">ИИ-помощник</h2>
+
+      <div class="ai-modal__body">
+        <form class="ai-form" id="ai-form">
+          <label class="ai-form__label" for="ai-input">Опишите, что вам интересно</label>
+          <input
+            type="text"
+            id="ai-input"
+            class="ai-form__input"
+            placeholder="Например: люблю природу, хочу спокойную прогулку"
+            autocomplete="off"
+          >
+          <button type="submit" class="ai-form__submit">Подобрать маршрут</button>
+        </form>
+
+        <aside class="ai-hints">
+          <h3 class="ai-hints__title">Подсказки</h3>
+          <ul class="ai-hints__list">
+            <li>Сколько вам лет?</li>
+            <li>Чем вы увлекаетесь?</li>
+            <li>Чего хотите больше: движа или спокойствия?</li>
+            <li>Есть ли у вас в компании дети?</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup news-popup" id="news-popup" aria-hidden="true">
+    <div class="popup__card">
+      <img src="" alt="" class="popup__img" id="news-popup-img" style="display: none;">
+      <div class="popup__content">
+        <h3 class="popup__title" id="news-popup-title"></h3>
+        <p class="popup__text" id="news-popup-text"></p>
+      </div>
+      <button class="popup__close" aria-label="Закрыць">×</button>
+    </div>
+  </div>
+  <div class="modal" id="modal-add-news">
+  <div class="modal-content">
+    <h3>Добавить новость</h3>
+    <input type="text" id="news-title" placeholder="Заголовок новости">
+    <textarea id="news-desc" placeholder="Описание" rows="4"></textarea>
+    <input type="file" id="news-image" accept="image/*">
+    <div class="modal-actions">
+      <button id="save-news-btn">Сохранить</button>
+      <button onclick="document.getElementById('modal-add-news').classList.remove('is-open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-featured-news">
+  <div class="modal-content">
+    <h3>Главные новости</h3>
+    <p class="modal-hint">Отметьте новости. Они появятся на Главной странице.</p>
+    <div class="featured-news-list" id="featured-news-list"></div>
+    <div class="modal-actions">
+      <button id="save-featured-btn">Сохранить</button>
+      <button onclick="document.getElementById('modal-featured-news').classList.remove('is-open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-event">
+  <div class="modal-content">
+    <h3 id="modal-add-event-title">Добавить мероприятие</h3>
+    <input type="text" id="event-title" placeholder="Название мероприятия">
+    <textarea id="event-desc" placeholder="Описание" rows="4"></textarea>
+    <label class="modal-label" for="event-start">Начало</label>
+    <input type="datetime-local" id="event-start">
+    <label class="modal-label" for="event-end">Конец</label>
+    <input type="datetime-local" id="event-end">
+    <input type="number" id="event-seats" min="1" step="1" placeholder="Количество мест">
+    <div class="modal-actions">
+      <button id="save-event-btn">Сохранить</button>
+      <button onclick="document.getElementById('modal-add-event').classList.remove('is-open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-menu">
+  <div class="modal-content">
+    <h3>Добавить блюдо</h3>
+    <input type="text" id="menu-title" placeholder="Название блюда">
+    <textarea id="menu-desc" placeholder="Описание" rows="4"></textarea>
+    <input type="file" id="menu-image" accept="image/*">
+    <div class="modal-actions">
+      <button id="save-menu-btn">Сохранить</button>
+      <button onclick="document.getElementById('modal-add-menu').classList.remove('is-open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
+  <script>
+    const SUPABASE_URL = 'https://ozuvszxxdrfnbtylztsp.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_CvGn-XfuZe9LtGNdOARGTg_QoGpjfcU';
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
+  <script src="script.js" defer></script>
+
+</body>
+</html>

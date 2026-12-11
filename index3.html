@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>sgeeh</title>
+</head>
+<body>
+    <div id="el" class="test">Элемент</div>
+
+    <script>
+        const el = document.getElementById('el');
+
+        if (el.classList.contains('test')) {
+            document.body.innerHTML += 'Класс test есть';
+        } else {
+            document.body.innerHTML += 'Класса test нет';
+        }
+    </script>
+</body>
+</html>

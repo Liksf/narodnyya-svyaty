@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Погода и курсы валют</title>
+    <link rel="stylesheet" href="style4.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Погода и курсы валют</h1>
+
+        <div class="panel">
+            <h2>Погода</h2>
+            <input type="text" id="cityInput" placeholder="Введите город, например Минск">
+            <button id="weatherBtn">Узнать погоду</button>
+            <div id="weatherResult" class="result">
+                <p class="hint">Введите город и нажмите кнопку</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Курсы валют</h2>
+            <input type="text" id="currencyInput" placeholder="Введите код, например USD">
+            <button id="currencyBtn">Узнать курс</button>
+            <div id="currencyResult" class="result">
+                <p class="hint">Введите код валюты и нажмите кнопку</p>
+            </div>
+        </div>
+    </div>
+    <script src="script4.js"></script>
+</body>
+</html>

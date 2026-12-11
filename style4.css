@@ -1,0 +1,90 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #eef2f7;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    margin: 0;
+}
+
+.container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    max-width: 600px;
+    width: 100%;
+    height: fit-content;
+}
+
+h1 {
+    text-align: center;
+    color: #1a1a2e;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #667eea;
+    margin-bottom: 10px;
+}
+
+.panel {
+    margin-bottom: 30px;
+}
+
+input {
+    padding: 12px;
+    width: 60%;
+    border: 2px solid #e0e0e0;
+    border-radius: 25px;
+    font-size: 16px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+button {
+    padding: 12px 24px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    min-height: 50px;
+}
+
+.loading {
+    color: #667eea;
+    font-style: italic;
+}
+
+.error {
+    color: #dc3545;
+}
+
+.hint {
+    color: #999;
+}
+
+.result-card h3 {
+    margin-top: 0;
+    color: #1a1a2e;
+}
+
+.result-card p {
+    margin: 5px 0;
+}
