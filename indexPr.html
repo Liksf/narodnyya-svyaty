@@ -23,6 +23,7 @@
       <a href="#news" class="nav-link" data-target="news">Навіны</a>
       <a href="#menu" class="nav-link" data-target="menu">Меню</a>
       <a href="#Sign-upForEveningGatherings" class="nav-link" data-target="Sign-upForEveningGatherings">Запіс на вячоркі</a>
+      <a href="#qr" class="nav-link" data-target="qr">QR-код</a>
             <a href="#account" class="nav-link nav-avatar" data-target="account" aria-label="Личный кабинет" title="Личный кабинет">АК</a>
       <button id="header-logout-btn" class="nav-link" style="display: none; background: none; border: none; color: #ff5a5a; font-weight: bold; cursor: pointer; padding: 8px 4px;">Выйти</button>
     </div>
@@ -137,6 +138,38 @@
       <button class="moderator-only btn-add" id="btn-add-event" style="display: none; margin-bottom: 20px;">Добавить мероприятие</button>
       <div class="events-list" id="events-list"></div>
       <p class="section__empty-text" id="events-empty">Тут пакуль пуста.</p>
+    </section>
+
+    <section class="section" id="section-qr" hidden>
+      <h2 class="section__title">QR-код</h2>
+
+      <div class="qr-layout">
+        <div class="qr-scanner">
+          <h3 class="qr-scanner__title">Сканер QR-кодаў</h3>
+          <p class="qr-scanner__hint">Уключыце камеру або выберыце фота з галерэі. Пасля сканавання з'явіцца відэа.</p>
+          <div class="qr-scanner__actions">
+            <button class="qr-btn" id="qr-camera-btn">Адкрыць камеру</button>
+            <button class="qr-btn" id="qr-gallery-btn">Выбраць з галерэі</button>
+            <button class="qr-btn qr-btn--stop" id="qr-stop-btn" hidden>Спыніць камеру</button>
+          </div>
+          <input type="file" id="qr-file-input" accept="image/*" hidden>
+          <div class="qr-scanner__stage" id="qr-stage" hidden>
+            <video class="qr-scanner__video" id="qr-video" playsinline muted></video>
+          </div>
+          <p class="qr-scanner__result" id="qr-result" hidden></p>
+          <a class="qr-scanner__open" id="qr-open-link" hidden target="_blank" rel="noopener">Адкрыць спасылку</a>
+        </div>
+      </div>
+
+      <div class="qr-video-block" id="qr-video-block" hidden>
+        <h3 class="qr-scanner__title">Відэа «Масленіца»</h3>
+        <video class="qr-video" id="qr-video-player" data-src="Масленица аним.mp4" controls playsinline loop preload="metadata"></video>
+      </div>
+
+      <div class="qr-video-block" id="qr-video-block-2" hidden>
+        <h3 class="qr-scanner__title">Відэа «Дажынкі»</h3>
+        <video class="qr-video" id="qr-video-player-2" data-src="Дажынкі аним.mp4" controls playsinline loop preload="metadata"></video>
+      </div>
     </section>
 
     <section class="section section--empty" id="section-account" hidden>
@@ -292,6 +325,7 @@
   const SUPABASE_KEY = 'sb_publishable_CvGn-XfuZe9LtGNdOARGTg_QoGpjfcU';
     window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="script.js" defer></script>
 
 </body>

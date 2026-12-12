@@ -1441,3 +1441,101 @@ a { color: inherit; text-decoration: none; }
     min-width: 38px;
   }
 }
+/* QR-код */
+.qr-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.qr-scanner {
+  flex: 1 1 320px;
+  max-width: 520px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(1, 64, 120, 0.12);
+}
+
+.qr-scanner__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #014078;
+}
+
+.qr-scanner__hint {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4a6478;
+}
+
+.qr-scanner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qr-btn {
+  padding: 10px 20px;
+  border: 1px solid #a9d4ff;
+  border-radius: 999px;
+  background: #eef6ff;
+  color: #014078;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.qr-btn:hover {
+  background: #d6ecff;
+}
+
+.qr-btn--stop {
+  border-color: #ffc4c4;
+  background: #ffe9e9;
+  color: #a42323;
+}
+
+.qr-scanner__stage {
+  margin-top: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b2135;
+}
+
+.qr-scanner__video {
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  display: block;
+}
+
+.qr-scanner__result {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #014078;
+  word-break: break-all;
+}
+
+.qr-scanner__open {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #014078;
+  text-decoration: underline;
+}
+
+.qr-video-block {
+  margin-top: 24px;
+}
+
+.qr-video {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 14px;
+  background: #0b2135;
+}

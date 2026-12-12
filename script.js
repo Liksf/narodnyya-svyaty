@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const sections = {
     home: document.getElementById('section-home'), news: document.getElementById('section-news'),
     menu: document.getElementById('section-menu'), 'Sign-upForEveningGatherings': document.getElementById('section-Sign-upForEveningGatherings'),
-    account: document.getElementById('section-account')
+    account: document.getElementById('section-account'), qr: document.getElementById('section-qr')
   };
 
   function showSection(name) {
@@ -1376,4 +1376,152 @@ window.addEventListener('load', function () {
 
   supabase.auth.onAuthStateChange(() => updateUI());
   updateUI();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const section = document.getElementById('section-qr');
+  if (!section) return;
+
+  const video = document.getElementById('qr-video');
+  const stage = document.getElementById('qr-stage');
+  const result = document.getElementById('qr-result');
+  const openLink = document.getElementById('qr-open-link');
+  const cameraBtn = document.getElementById('qr-camera-btn');
+  const galleryBtn = document.getElementById('qr-gallery-btn');
+  const stopBtn = document.getElementById('qr-stop-btn');
+  const fileInput = document.getElementById('qr-file-input');
+  const videoBlocks = [
+    { block: document.getElementById('qr-video-block'), player: document.getElementById('qr-video-player'), name: 'Масленица аним' },
+    { block: document.getElementById('qr-video-block-2'), player: document.getElementById('qr-video-player-2'), name: 'Дажынкі аним' }
+  ].filter((item) => item.block && item.player);
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  let stream = null;
+  let timer = null;
+
+  let detector = null;
+  if ('BarcodeDetector' in window) {
+    try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+  }
+
+  function prettyLink(text) {
+    try { return decodeURIComponent(text); } catch (e) { return text; }
+  }
+
+  function showResult(text) {
+    result.hidden = false;
+    result.textContent = 'Вынік: ' + prettyLink(text);
+    const isLink = /^https?:\/\//i.test(text);
+    openLink.hidden = !isLink;
+    if (isLink) openLink.href = text;
+    const link = prettyLink(text);
+    videoBlocks.forEach(({ block, player, name }) => {
+      const match = link.includes(name);
+      block.hidden = !match;
+      if (!match) {
+        try { player.pause(); } catch (e) { }
+        return;
+      }
+      if (!player.getAttribute('src') && player.dataset.src) player.src = player.dataset.src;
+      try { player.currentTime = 0; player.play().catch(() => { }); } catch (e) { }
+    });
+  }
+
+  function showError(text) {
+    result.hidden = false;
+    result.textContent = text;
+    openLink.hidden = true;
+  }
+
+  async function decodeCanvas(source) {
+    if (detector) {
+      try {
+        const codes = await detector.detect(source);
+        if (codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+      } catch (e) { }
+    }
+    if (typeof window.jsQR === 'function') {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = window.jsQR(data.data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
+      if (code && code.data) return code.data;
+    }
+    return null;
+  }
+
+  async function scanFrame() {
+    if (!video.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const text = await decodeCanvas(canvas);
+    if (text) {
+      showResult(text);
+      stopCamera();
+    }
+  }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showError('Камера недаступная ў гэтым браўзеры.');
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch (err) {
+      showError('Не ўдалося ўключыць камеру. Дазвольце доступ да камеры.');
+      return;
+    }
+    video.srcObject = stream;
+    stage.hidden = false;
+    stopBtn.hidden = false;
+    result.hidden = true;
+    openLink.hidden = true;
+    await video.play();
+    timer = setInterval(scanFrame, 300);
+  }
+
+  function stopCamera() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    video.srcObject = null;
+    stage.hidden = true;
+    stopBtn.hidden = true;
+  }
+
+  async function scanImage(file) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(img.src);
+        resolve(decodeCanvas(canvas));
+      };
+      img.onerror = () => resolve(null);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  cameraBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', stopCamera);
+
+  galleryBtn.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    stopCamera();
+    const text = await scanImage(file);
+    if (text) showResult(text);
+    else showError('QR-код на гэтым фота не знойдзены.');
+  });
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => { if (stream) stopCamera(); });
+  });
+
+  window.addEventListener('pagehide', stopCamera);
 });
