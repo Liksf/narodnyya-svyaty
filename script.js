@@ -13,6 +13,25 @@ const PARK_LOCATIONS = [
   { id: 'kupalle-relax',    name: 'Зона отдыха у Купалле',        x: 61.7, y: 93.9, desc: 'релакс, коконы, босоногая тропа, спокойствие' }
 ];
 
+// Статуи парка: за скан QR-кода на статуі налічваюцца балы
+const STATUE_POINTS = 10;
+const STATUE_IDS = ['kupalle', 'maslenitsa', 'bagach', 'kolyadovshchiki', 'star'];
+
+function statueName(id) {
+  const place = PARK_LOCATIONS.find(item => item.id === id);
+  return place ? place.name : id;
+}
+
+function parseStatueLink(text) {
+  if (!text) return null;
+  let value = String(text).trim();
+  try { value = decodeURIComponent(value); } catch (e) { }
+  const match = value.match(/[?&#]statue=([a-z0-9-]+)/i) || value.match(/^narodnyya:statue:([a-z0-9-]+)/i);
+  if (!match) return null;
+  const id = match[1].toLowerCase();
+  return STATUE_IDS.includes(id) ? id : null;
+}
+
 const PARK_PATHS = {
   nodes: {
     p1:  { x: 51.9,  y: 98.6 }, p2:  { x: 46.6,  y: 91.6 }, p3:  { x: 41.0,  y: 91.1 },
@@ -491,6 +510,10 @@ window.addEventListener('load', function () {
 
   const routesListEl = document.getElementById('saved-routes-list');
   const routesEmptyEl = document.getElementById('saved-routes-empty');
+
+  const pointsTotalEl = document.getElementById('points-total');
+  const pointsListEl = document.getElementById('points-list');
+  const pointsEmptyEl = document.getElementById('points-empty');
   
   const newsContainer = document.getElementById('section-news');
   const menuContainer = document.getElementById('section-menu');
@@ -615,10 +638,16 @@ window.addEventListener('load', function () {
       data.forEach(n => {
         const card = document.createElement('article');
         card.className = 'news-card news-card--clickable dynamic-news';
-        card.innerHTML = `
-          <h3 class="news-card__title">${n.title}</h3>
-          <p class="news-card__text">${n.content}</p>
-        `;
+
+        const title = document.createElement('h3');
+        title.className = 'news-card__title';
+        title.textContent = n.title || '';
+        card.appendChild(title);
+
+        const text = document.createElement('p');
+        text.className = 'news-card__text';
+        text.textContent = n.content || '';
+        card.appendChild(text);
         card.addEventListener('click', (event) => {
           event.stopPropagation();
           if (window.openNewsPopup) window.openNewsPopup(n.title, n.content, n.image_url);
@@ -1251,6 +1280,7 @@ window.addEventListener('load', function () {
       
       loadPhotos();
       loadRoutes();
+      loadPoints();
       
     } else {
       if (authForm) authForm.style.display = 'flex';
@@ -1259,6 +1289,12 @@ window.addEventListener('load', function () {
       
       if (gallery) gallery.innerHTML = '';
       if (routesListEl) routesListEl.innerHTML = '';
+      if (pointsListEl) pointsListEl.innerHTML = '';
+      if (pointsTotalEl) pointsTotalEl.textContent = '0';
+      if (pointsEmptyEl) {
+        pointsEmptyEl.hidden = false;
+        pointsEmptyEl.textContent = 'Пакуль няма балаў. Сканіруйце QR-коды на статуях.';
+      }
       window.currentUserRole = null;
     }
     
@@ -1367,6 +1403,52 @@ window.addEventListener('load', function () {
     });
   }
 
+  async function loadPoints() {
+    if (!pointsTotalEl) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (pointsListEl) pointsListEl.innerHTML = '';
+
+    if (!session) {
+      pointsTotalEl.textContent = '0';
+      if (pointsEmptyEl) {
+        pointsEmptyEl.hidden = false;
+        pointsEmptyEl.textContent = 'Пакуль няма балаў. Сканіруйце QR-коды на статуях.';
+      }
+      return;
+    }
+
+    // Балы ляжаць у табліцы user_points: адна статуя — адзін запіс на карыстальніка.
+    const { data, error } = await supabase
+      .from('user_points')
+      .select('statue_id, points')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Ошибка загрузки баллов:', error);
+      pointsTotalEl.textContent = '0';
+      if (pointsEmptyEl) {
+        pointsEmptyEl.hidden = false;
+        pointsEmptyEl.textContent = 'Балы не загрузіліся. Праверце табліцу user_points у базе.';
+      }
+      return;
+    }
+
+    const rows = data || [];
+    const total = rows.reduce((sum, row) => sum + (Number(row.points) || 0), 0);
+    pointsTotalEl.textContent = String(total);
+    if (pointsEmptyEl) pointsEmptyEl.hidden = rows.length > 0;
+
+    rows.forEach(row => {
+      const line = document.createElement('p');
+      line.className = 'account-points__item';
+      line.textContent = statueName(row.statue_id) + ' — ' + row.points + ' балаў';
+      if (pointsListEl) pointsListEl.appendChild(line);
+    });
+  }
+
+  // Сканер QR-кода абнаўляе балы адразу пасля скана
+  window.refreshPoints = loadPoints;
+
   window.saveRoute = async function (route) {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
@@ -1390,6 +1472,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const galleryBtn = document.getElementById('qr-gallery-btn');
   const stopBtn = document.getElementById('qr-stop-btn');
   const fileInput = document.getElementById('qr-file-input');
+  const pointsEl = document.getElementById('qr-points');
   const videoBlocks = [
     { block: document.getElementById('qr-video-block'), player: document.getElementById('qr-video-player'), name: 'Масленица аним' },
     { block: document.getElementById('qr-video-block-2'), player: document.getElementById('qr-video-player-2'), name: 'Дажынкі аним' }
@@ -1416,6 +1499,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const isLink = /^https?:\/\//i.test(text);
     openLink.hidden = !isLink;
     if (isLink) openLink.href = text;
+    if (pointsEl) { pointsEl.hidden = true; pointsEl.textContent = ''; }
+    const statueId = parseStatueLink(text);
+    if (statueId) giveStatuePoints(statueId);
+
     const link = prettyLink(text);
     videoBlocks.forEach(({ block, player, name }) => {
       const match = link.includes(name);
@@ -1429,10 +1516,49 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  async function giveStatuePoints(id) {
+    if (!pointsEl) return;
+    const sb = window.supabaseClient;
+    if (!sb) return;
+
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      pointsEl.hidden = false;
+      pointsEl.textContent = 'Гэта статуя «' + statueName(id) + '». Балы налічваюцца ў асабістым кабінеце. Увайдзіце ў акаўнт.';
+      return;
+    }
+
+    const { data, error } = await sb.rpc('claim_statue_points', {
+      p_statue_id: id,
+      p_points: STATUE_POINTS
+    });
+
+    if (error) {
+      console.error('Ошибка начисления баллов:', error);
+      pointsEl.hidden = false;
+      pointsEl.textContent = 'Не ўдалося захаваць балы: ' + error.message;
+      return;
+    }
+
+    pointsEl.hidden = false;
+    if (data === 'ok') {
+      pointsEl.textContent = 'Статуя «' + statueName(id) + '»: +' + STATUE_POINTS + ' балаў. Балы ў асабістым кабінеце.';
+    } else if (data === 'already') {
+      pointsEl.textContent = 'За статую «' + statueName(id) + '» балы ўжо налічаны.';
+    } else if (data === 'no_auth') {
+      pointsEl.textContent = 'Увайдзіце ў акаўнт, каб атрымаць балы.';
+    } else {
+      pointsEl.textContent = 'Не ўдалося захаваць балы: незразумелы адказ базы.';
+    }
+
+    if (typeof window.refreshPoints === 'function') window.refreshPoints();
+  }
+
   function showError(text) {
     result.hidden = false;
     result.textContent = text;
     openLink.hidden = true;
+    if (pointsEl) { pointsEl.hidden = true; pointsEl.textContent = ''; }
   }
 
   async function decodeCanvas(source) {
@@ -1524,4 +1650,15 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   window.addEventListener('pagehide', stopCamera);
+
+  // Калі QR-код адкрыў гэтую старонку са спасылкай ?statue=..., балы налічваюцца адразу
+  const statueFromUrl = parseStatueLink(location.href);
+  if (statueFromUrl) {
+    const qrLink = document.querySelector('.nav-link[data-target="qr"]');
+    if (qrLink) qrLink.click();
+    showResult(location.href);
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
 });

@@ -382,6 +382,48 @@ a { color: inherit; text-decoration: none; }
   color: #4a6478;
   font-size: 14px;
 }
+.account-points {
+  width: 100%;
+  max-width: 640px;
+  margin-bottom: 28px;
+  padding: 16px 20px;
+  text-align: left;
+  background: #f3f8fd;
+  border-left: 4px solid #a9d4ff;
+  border-radius: 12px;
+}
+
+.account-points__title {
+  margin: 0 0 8px;
+  font-size: clamp(16px, 1.6vw, 20px);
+  color: #014078;
+}
+
+.account-points__total {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #014078;
+}
+
+.account-points__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-points__item {
+  margin: 0;
+  font-size: 14px;
+  color: #123f67;
+}
+
+.account-points__empty {
+  margin: 0;
+  color: #4a6478;
+  font-size: 14px;
+}
+
 .account-routes {
   width: 100%;
   max-width: 640px;
@@ -1518,6 +1560,17 @@ a { color: inherit; text-decoration: none; }
   font-size: 14px;
   color: #014078;
   word-break: break-all;
+}
+
+.qr-scanner__points {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eef6ff;
+  border-left: 4px solid #a9d4ff;
+  font-size: 14px;
+  font-weight: 600;
+  color: #014078;
 }
 
 .qr-scanner__open {

@@ -146,7 +146,7 @@
       <div class="qr-layout">
         <div class="qr-scanner">
           <h3 class="qr-scanner__title">Сканер QR-кодаў</h3>
-          <p class="qr-scanner__hint">Уключыце камеру або выберыце фота з галерэі. Пасля сканавання з'явіцца відэа.</p>
+          <p class="qr-scanner__hint">Уключыце камеру або выберыце фота з галерэі. Пасля сканавання статуі налічваюцца балы, пасля сканавання відэа з'яўляецца ролік.</p>
           <div class="qr-scanner__actions">
             <button class="qr-btn" id="qr-camera-btn">Адкрыць камеру</button>
             <button class="qr-btn" id="qr-gallery-btn">Выбраць з галерэі</button>
@@ -157,17 +157,16 @@
             <video class="qr-scanner__video" id="qr-video" playsinline muted></video>
           </div>
           <p class="qr-scanner__result" id="qr-result" hidden></p>
+          <p class="qr-scanner__points" id="qr-points" hidden></p>
           <a class="qr-scanner__open" id="qr-open-link" hidden target="_blank" rel="noopener">Адкрыць спасылку</a>
         </div>
       </div>
 
       <div class="qr-video-block" id="qr-video-block" hidden>
-        <h3 class="qr-scanner__title">Відэа «Масленіца»</h3>
         <video class="qr-video" id="qr-video-player" data-src="Масленица аним.mp4" controls playsinline loop preload="metadata"></video>
       </div>
 
       <div class="qr-video-block" id="qr-video-block-2" hidden>
-        <h3 class="qr-scanner__title">Відэа «Дажынкі»</h3>
         <video class="qr-video" id="qr-video-player-2" data-src="Дажынкі аним.mp4" controls playsinline loop preload="metadata"></video>
       </div>
     </section>
@@ -189,6 +188,13 @@
   <button id="btn-register">Зарегистрироваться</button>
   <p id="auth-status"></p>
 </div>
+
+      <div class="account-points">
+        <h3 class="account-points__title">Мае балы</h3>
+        <p class="account-points__total">Усяго балаў: <span id="points-total">0</span></p>
+        <div class="account-points__list" id="points-list"></div>
+        <p class="account-points__empty" id="points-empty">Пакуль няма балаў. Сканіруйце QR-коды на статуях.</p>
+      </div>
 
       <div class="account-routes">
         <h3 class="account-routes__title">Мои маршруты</h3>
