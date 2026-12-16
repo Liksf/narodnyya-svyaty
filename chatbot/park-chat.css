@@ -1,0 +1,115 @@
+/* Стили локального чат-бота парка */
+.pc-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: #014078;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+  z-index: 9999;
+}
+.pc-button:hover { background: #0158a3; }
+
+.pc-window {
+  position: fixed;
+  right: 20px;
+  bottom: 88px;
+  width: 340px;
+  height: 460px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 110px);
+  display: none;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  z-index: 9999;
+}
+.pc-window.open { display: flex; }
+
+.pc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #014078;
+  color: #fff;
+  font-weight: bold;
+}
+.pc-header__title { font-size: 15px; }
+.pc-header__actions { display: flex; gap: 6px; }
+.pc-icon-btn {
+  border: none;
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pc-icon-btn:hover { background: rgba(255, 255, 255, .3); }
+
+.pc-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  background: #f3f6f9;
+}
+.pc-msg {
+  max-width: 85%;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pc-msg.bot {
+  background: #fff;
+  color: #172b3a;
+  border: 1px solid #dbe3ea;
+}
+.pc-msg.user {
+  background: #014078;
+  color: #fff;
+  margin-left: auto;
+}
+
+.pc-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #dbe3ea;
+  background: #fff;
+}
+.pc-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #c5d0da;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.pc-input:focus { outline: 2px solid #b4ddff; border-color: #014078; }
+.pc-send {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #014078;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pc-send:hover { background: #0158a3; }

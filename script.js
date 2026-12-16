@@ -185,29 +185,31 @@ ${locationList}
 Выбери 4-6 локаций в логичном порядке.
 Ответь ТОЛЬКО JSON-массивом id. Пример: ["bagach","kupalle"].`;
 
-  // Ключ не храним в коде: на публичной странице его увидели бы все
-  const apiKey = window.OPENROUTER_KEY || localStorage.getItem('openrouter_key') || '';
+  const AI_WORKER_URL = 'https://delicate-tree-699e.l7ksf19.workers.dev';
 
-  try {
-    if (!apiKey) throw new Error('Ключ ИИ не задан');
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+try {
+    const response = await fetch(AI_WORKER_URL, {
       method: 'POST',
       headers: {
-        'Authorization': 'Bearer ' + apiKey,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.0-flash-lite-001:free',
+        model: 'openrouter/free',
         messages: [{ role: 'user', content: prompt }]
       })
     });
 
+    const raw = await response.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) { data = null; }
+
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Ошибка ' + response.status);
+      throw new Error(data?.error?.message || 'Ошибка ' + response.status);
+    }
+    if (!data) {
+      throw new Error('Ответ не JSON');
     }
 
-    const data = await response.json();
     const text = data.choices[0].message.content.trim();
     const jsonMatch = text.match(/\[.*\]/s);
     
@@ -375,7 +377,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const input = document.getElementById('ai-input');
   if (!helperBtn || !modal) return;
 
-  function closeModal() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+  function closeModal() { if (modal.contains(document.activeElement)) helperBtn.focus(); modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
 
   helperBtn.addEventListener('click', function (event) { event.preventDefault(); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); setTimeout(() => input && input.focus(), 50); });
   modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
