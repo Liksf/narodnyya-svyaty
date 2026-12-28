@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Разметка дорожек парка</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #172b3a; background: #f3f6f9; }
+    .top { padding: 14px 20px; background: #014078; color: #fff; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .top h1 { margin: 0 16px 0 0; font-size: 18px; }
+    .top button { padding: 8px 14px; border: none; border-radius: 999px; background: #d6ecff; color: #123f67; font-weight: 600; cursor: pointer; }
+    .top button:hover { background: #a9d4ff; }
+    .hint { padding: 10px 20px; background: #fff; font-size: 14px; }
+    .wrap { position: relative; width: min(1280px, 100%); margin: 12px auto; line-height: 0; user-select: none; }
+    .map-box { position: relative; display: inline-block; width: 100%; cursor: crosshair; }
+    .map-box img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .map-box svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+    .point { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #e01b1b; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); font-size: 10px; line-height: 12px; color: #fff; text-align: center; font-weight: 700; }
+    .point--start { background: #1b7fe0; }
+    .out-wrap { width: min(1280px, 100%); margin: 12px auto 30px; }
+    .out-wrap textarea { width: 100%; height: 220px; font-family: Consolas, monospace; font-size: 13px; padding: 10px; border: 1px solid #b8c9d8; border-radius: 8px; }
+    .status { font-size: 13px; color: #4a6478; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Разметка дорожек парка</h1>
+    <button id="btn-branch">Новая ветка</button>
+    <button id="btn-undo">Отменить последнюю</button>
+    <button id="btn-clear">Очистить всё</button>
+    <button id="btn-copy">Скопировать код</button>
+  </div>
+  <div class="hint">
+    Кликайте по карте в местах поворота дорожек. Новая точка соединяется с предыдущей линией.
+    Кнопка «Новая ветка» разрывает связь со следующей точкой (например, от кольца в сторону).
+    Координаты считаются в процентах от размера карты — как в <code>PARK_PATHS</code>.
+  </div>
+
+  <div class="wrap">
+    <div class="map-box" id="map-box">
+      <img src="5292026151586964653.jpg" alt="Карта парка" id="map-img">
+      <svg id="lines"></svg>
+    </div>
+  </div>
+
+  <div class="out-wrap">
+    <p class="status" id="status">Точек: 0</p>
+    <textarea id="output" readonly></textarea>
+  </div>
+
+  <script>
+    const box = document.getElementById('map-box');
+    const lines = document.getElementById('lines');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+
+    let points = [];   // { id, x, y }
+    let edges = [];    // [aId, bId]
+    let branchBreak = false;
+    let nextId = 1;
+
+    function fmt(v) { return (Math.round(v * 100) / 100).toString(); }
+
+    function render() {
+      // Точки
+      box.querySelectorAll('.point').forEach(el => el.remove());
+      points.forEach((p, i) => {
+        const el = document.createElement('div');
+        el.className = 'point' + (i === 0 || isBranchStart(p.id) ? ' point--start' : '');
+        el.style.left = p.x + '%';
+        el.style.top = p.y + '%';
+        el.textContent = p.id.replace('p', '');
+        box.appendChild(el);
+      });
+
+      // Линии
+      lines.innerHTML = '';
+      const byId = {};
+      points.forEach(p => byId[p.id] = p);
+      edges.forEach(([a, b]) => {
+        const pa = byId[a], pb = byId[b];
+        if (!pa || !pb) return;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', pa.x + '%');
+        line.setAttribute('y1', pa.y + '%');
+        line.setAttribute('x2', pb.x + '%');
+        line.setAttribute('y2', pb.y + '%');
+        line.setAttribute('stroke', '#e01b1b');
+        line.setAttribute('stroke-width', '4');
+        line.setAttribute('stroke-linecap', 'round');
+        lines.appendChild(line);
+      });
+
+      status.textContent = 'Точек: ' + points.length + ', связей: ' + edges.length;
+      writeCode();
+      save();
+    }
+
+    function isBranchStart(id) {
+      // Точка, у которой нет входящего ребра (начало ветки), кроме первой.
+      return !edges.some(([, b]) => b === id);
+    }
+
+    function writeCode() {
+      const nodeLines = points.map(p => `    ${p.id}: { x: ${fmt(p.x)}, y: ${fmt(p.y)} }`);
+      const edgeLines = [];
+      for (let i = 0; i < edges.length; i += 4) {
+        edgeLines.push('    ' + edges.slice(i, i + 4).map(([a, b]) => `['${a}', '${b}']`).join(', '));
+      }
+      output.value =
+        'const PARK_PATHS = {\n  nodes: {\n' + nodeLines.join(',\n') + '\n  },\n  edges: [\n' +
+        edgeLines.join(',\n') + '\n  ]\n};';
+    }
+
+    box.addEventListener('click', (e) => {
+      const rect = box.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      if (x < 0 || x > 100 || y < 0 || y > 100) return;
+
+      const id = 'p' + nextId++;
+      const prev = points[points.length - 1];
+      points.push({ id, x, y });
+      if (prev && !branchBreak && !breakAfter.has(prev.id)) {
+        edges.push([prev.id, id]);
+      }
+      branchBreak = false;
+      render();
+    });
+
+    let breakAfter = new Set();
+
+    document.getElementById('btn-branch').addEventListener('click', () => {
+      if (!points.length) return;
+      breakAfter.add(points[points.length - 1].id);
+      branchBreak = true;
+      status.textContent = 'Новая ветка: следующая точка не соединится с последней.';
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      const p = points.pop();
+      if (!p) return;
+      edges = edges.filter(([a, b]) => a !== p.id && b !== p.id);
+      breakAfter.delete(p.id);
+      nextId = points.length ? Math.max(...points.map(pt => parseInt(pt.id.slice(1), 10))) + 1 : 1;
+      render();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (!confirm('Удалить все точки и связи?')) return;
+      points = []; edges = []; breakAfter = new Set(); branchBreak = false; nextId = 1;
+      render();
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = 'Код скопирован.';
+      } catch (err) {
+        output.select();
+        document.execCommand('copy');
+        status.textContent = 'Код скопирован.';
+      }
+    });
+
+    function save() {
+      try {
+        localStorage.setItem('park_paths_editor', JSON.stringify({
+          points, edges, nextId, breakAfter: [...breakAfter]
+        }));
+      } catch (e) { }
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem('park_paths_editor');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        points = data.points || [];
+        edges = data.edges || [];
+        nextId = data.nextId || 1;
+        breakAfter = new Set(data.breakAfter || []);
+      } catch (e) { }
+    }
+
+    load();
+    render();
+  </script>
+</body>
+</html>

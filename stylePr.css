@@ -177,6 +177,13 @@ a { color: inherit; text-decoration: none; }
 
 .popup.is-open { display: flex; }
 
+.popup__box {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  max-height: 90vh;
+}
+
 .popup__card {
   position: relative;
   display: block;
@@ -575,24 +582,40 @@ a { color: inherit; text-decoration: none; }
 
 .account-photo__item {
   width: 160px;
-  height: 160px;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(23, 78, 133, .25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
-  transition: transform .2s ease, box-shadow .2s ease;
+  transition: transform .2s ease;
 }
 
 .account-photo__item:hover {
   transform: scale(1.03);
-  box-shadow: 0 10px 26px rgba(23, 78, 133, .35);
 }
 
 .account-photo__img {
-  width: 100%;
-  height: 100%;
+  width: 160px;
+  height: 160px;
   object-fit: cover;
   display: block;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(23, 78, 133, .25);
+}
+
+.account-photo__caption {
+  max-width: 160px;
+  font-size: 12px;
+  color: #123f67;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-photo__empty {
+  font-size: 14px;
+  color: #123f67;
 }
 
 .photo-viewer {
@@ -630,6 +653,12 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+
+.photo-viewer__author {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
 }
 
 .photo-viewer__delete {
