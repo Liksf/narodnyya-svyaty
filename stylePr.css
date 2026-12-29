@@ -23,6 +23,34 @@ a { color: inherit; text-decoration: none; }
   font-size: clamp(18px, 2.4vw, 28px);
 }
 
+.lang-switch {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.lang-btn {
+  border: 1px solid #c5d0da;
+  background: #fff;
+  color: #014078;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.lang-btn:hover {
+  background: #eef5fb;
+}
+
+.lang-btn.is-active {
+  background: #014078;
+  border-color: #014078;
+  color: #fff;
+}
+
 .navigation {
   position: relative;
   display: flex;

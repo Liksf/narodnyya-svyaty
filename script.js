@@ -22,7 +22,8 @@ const STATUE_IDS = ['kupalle', 'maslenitsa', 'bagach', 'kolyadovshchiki',];
 
 function statueName(id) {
   const place = PARK_LOCATIONS.find(item => item.id === id);
-  return place ? place.name : id;
+  if (!place) return id;
+  return (typeof window.t === 'function') ? window.t('loc.' + id, { fallback: place.name }) : place.name;
 }
 
 function parseStatueLink(text) {
@@ -656,8 +657,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const textEl = popup.querySelector('#news-popup-text');
     const img = popup.querySelector('#news-popup-img');
 
-    if (titleEl) titleEl.textContent = title || '';
-    if (textEl) textEl.textContent = content || '';
+    if (titleEl) setTranslated(titleEl, title || '');
+    if (textEl) setTranslated(textEl, content || '');
 
     if (imageUrl) {
       img.src = imageUrl;
@@ -729,13 +730,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
       routeIds = optimizeRouteOrder(routeIds);
-      const routeName = 'Маршрут ' + new Date().toLocaleDateString('ru-RU');
+      const routeName = t('route.tag') + ' ' + new Date().toLocaleDateString(langLocale());
 
       const toggle = document.getElementById('route-toggle');
       if (toggle) toggle.hidden = false;
       const canvas = document.getElementById('route-canvas');
       if (canvas) canvas.style.display = 'block';
-      if (toggle) toggle.textContent = 'Скрыть маршрут';
+      if (toggle) toggle.textContent = t('route.hide');
 
       document.querySelector('.nav-link[data-target="home"]').click();
 
@@ -746,12 +747,12 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (window.saveRoute) {
-        window.saveRoute({ name: routeName, points: routeIds, date: new Date().toLocaleString('ru-RU') });
+        window.saveRoute({ name: routeName, points: routeIds, date: new Date().toLocaleString(langLocale()) });
       }
       closeModal();
       input.value = '';
     } catch (err) {
-      alert('Не удалось построить маршрут: ' + err.message);
+      alert(t('route.error', { msg: err.message }));
     }
   });
 });
@@ -808,7 +809,7 @@ document.addEventListener('DOMContentLoaded', function () {
   toggle.addEventListener('click', () => {
     const hidden = canvas.style.display === 'none';
     canvas.style.display = hidden ? 'block' : 'none';
-    toggle.textContent = hidden ? 'Скрыть маршрут' : 'Показать маршрут';
+    toggle.textContent = hidden ? t('route.hide') : t('route.show');
   });
 });
 
@@ -824,7 +825,7 @@ document.addEventListener('DOMContentLoaded', function () {
         drawSmoothRoute(route.points, 'route-canvas');
         const toggle = document.getElementById('route-toggle');
         const canvas = document.getElementById('route-canvas');
-        if (toggle) { toggle.hidden = false; toggle.textContent = 'Скрыть маршрут'; }
+        if (toggle) { toggle.hidden = false; toggle.textContent = t('route.hide'); }
         if (canvas) canvas.style.display = 'block';
       });
     });
@@ -921,7 +922,7 @@ window.addEventListener('load', function () {
     if (!featured.length) {
       const empty = document.createElement('p');
       empty.className = 'section__empty-text dynamic-home-empty';
-      empty.textContent = 'Галоўных навін пакуль няма.';
+      empty.textContent = t('news.homeEmpty');
       homeBlock.appendChild(empty);
       return;
     }
@@ -932,11 +933,11 @@ window.addEventListener('load', function () {
 
       const title = document.createElement('h3');
       title.className = 'news-card__title';
-      title.textContent = n.title || '';
+      setTranslated(title, n.title || '');
 
       const text = document.createElement('p');
       text.className = 'news-card__text';
-      text.textContent = n.content || '';
+      setTranslated(text, n.content || '');
 
       card.appendChild(title);
       card.appendChild(text);
@@ -959,7 +960,7 @@ window.addEventListener('load', function () {
       addBtn = document.createElement('button');
       addBtn.id = 'btn-add-news';
       addBtn.className = 'btn-add moderator-only';
-      addBtn.textContent = ' Добавить новость';
+      addBtn.textContent = t('news.add');
       newsContainer.insertBefore(addBtn, newsContainer.children[1]);
     }
     const featuredBtn = document.getElementById('btn-featured-news');
@@ -987,12 +988,12 @@ window.addEventListener('load', function () {
 
         const title = document.createElement('h3');
         title.className = 'news-card__title';
-        title.textContent = n.title || '';
+        setTranslated(title, n.title || '');
         card.appendChild(title);
 
         const text = document.createElement('p');
         text.className = 'news-card__text';
-        text.textContent = n.content || '';
+        setTranslated(text, n.content || '');
         card.appendChild(text);
         card.addEventListener('click', (event) => {
           event.stopPropagation();
@@ -1003,15 +1004,15 @@ window.addEventListener('load', function () {
           const deleteBtn = document.createElement('button');
           deleteBtn.type = 'button';
           deleteBtn.className = 'card-delete';
-          deleteBtn.textContent = 'Удалить';
+          deleteBtn.textContent = t('common.delete');
           deleteBtn.addEventListener('click', async (event) => {
             event.stopPropagation();
-            if (!confirm('Удалить новость «' + (n.title || '') + '»?')) return;
+            if (!confirm(t('news.confirmDelete', { title: n.title || '' }))) return;
 
             const { error } = await supabase.from('news').delete().eq('id', n.id);
             if (error) {
               console.error('Ошибка удаления новости:', error);
-              alert('Не удалось удалить новость: ' + error.message);
+              alert(t('news.deleteError', { msg: error.message }));
               return;
             }
             loadNews();
@@ -1027,11 +1028,33 @@ window.addEventListener('load', function () {
   let editingEventId = null;
 
   function seatsWord(n) {
+    const lang = (typeof window.getLang === 'function') ? window.getLang() : 'ru';
+    if (lang === 'en') return n === 1 ? 'seat' : 'seats';
     const mod10 = n % 10;
     const mod100 = n % 100;
+    if (lang === 'be') {
+      if (mod10 === 1 && mod100 !== 11) return 'месца';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'месцы';
+      return 'месцаў';
+    }
     if (mod10 === 1 && mod100 !== 11) return 'место';
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'места';
     return 'мест';
+  }
+
+  function pointsWord(n) {
+    const lang = (typeof window.getLang === 'function') ? window.getLang() : 'ru';
+    if (lang === 'en') return n === 1 ? 'point' : 'points';
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (lang === 'be') {
+      if (mod10 === 1 && mod100 !== 11) return 'бал';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'балы';
+      return 'балаў';
+    }
+    if (mod10 === 1 && mod100 !== 11) return 'балл';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'балла';
+    return 'баллов';
   }
 
   function toLocalInputValue(value) {
@@ -1046,7 +1069,7 @@ window.addEventListener('load', function () {
     editingEventId = ev ? ev.id : null;
 
     const heading = document.getElementById('modal-add-event-title');
-    if (heading) heading.textContent = ev ? 'Редактировать мероприятие' : 'Добавить мероприятие';
+    if (heading) heading.textContent = ev ? t('events.editTitle') : t('events.add');
 
     document.getElementById('event-title').value = ev ? (ev.title || '') : '';
     document.getElementById('event-desc').value = ev ? (ev.description || '') : '';
@@ -1063,7 +1086,7 @@ window.addEventListener('load', function () {
     if (!value) return '';
     const date = new Date(value);
     if (isNaN(date.getTime())) return '';
-    return date.toLocaleString('ru-RU', {
+    return date.toLocaleString(langLocale(), {
       day: '2-digit', month: '2-digit', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
@@ -1112,13 +1135,13 @@ window.addEventListener('load', function () {
 
       const title = document.createElement('h3');
       title.className = 'event-card__title';
-      title.textContent = ev.title || '';
+      setTranslated(title, ev.title || '');
       card.appendChild(title);
 
       if (ev.description) {
         const text = document.createElement('p');
         text.className = 'event-card__text';
-        text.textContent = ev.description;
+        setTranslated(text, ev.description);
         card.appendChild(text);
       }
 
@@ -1132,25 +1155,25 @@ window.addEventListener('load', function () {
       if (ev.house_number) {
         const house = document.createElement('p');
         house.className = 'event-card__house';
-        house.textContent = 'Домик № ' + ev.house_number;
+        house.textContent = t('events.house', { n: ev.house_number });
         card.appendChild(house);
       }
 
       const seatsEl = document.createElement('p');
       seatsEl.className = 'event-card__seats';
-      seatsEl.textContent = 'Свободных мест: ' + left + ' из ' + seats;
+      seatsEl.textContent = t('events.seatsLeft', { left: left, total: seats });
       card.appendChild(seatsEl);
 
       if (mine) {
         const done = document.createElement('span');
         done.className = 'event-card__done';
-        done.textContent = 'Вы записаны';
+        done.textContent = t('events.signedUp');
         card.appendChild(done);
 
         const cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
         cancelBtn.className = 'event-card__cancel';
-        cancelBtn.textContent = 'Отменить запись';
+        cancelBtn.textContent = t('events.cancel');
         cancelBtn.addEventListener('click', async () => {
           if (!session) return;
           const { data: removed, error } = await supabase
@@ -1161,12 +1184,12 @@ window.addEventListener('load', function () {
             .select();
           if (error) {
             console.error('Ошибка отмены записи:', error);
-            alert('Не удалось отменить запись: ' + error.message);
+            alert(t('events.cancelError', { msg: error.message }));
             return;
           }
           if (!removed || !removed.length) {
             console.error('Отмена записи не сработала: база не удалила строку.');
-            alert('Не удалось отменить запись: база не разрешает удаление.');
+            alert(t('events.cancelDenied'));
             return;
           }
           loadEvents();
@@ -1175,16 +1198,16 @@ window.addEventListener('load', function () {
       } else if (left <= 0) {
         const full = document.createElement('span');
         full.className = 'event-card__full';
-        full.textContent = 'Места кончились';
+        full.textContent = t('events.full');
         card.appendChild(full);
       } else {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'event-card__btn';
-        btn.textContent = 'Записаться';
+        btn.textContent = t('events.signup');
         btn.addEventListener('click', async () => {
           if (!session) {
-            alert('Войдите в аккаунт, чтобы записаться.');
+            alert(t('events.signupNeedAuth'));
             return;
           }
           btn.disabled = true;
@@ -1193,19 +1216,19 @@ window.addEventListener('load', function () {
           const { data: result, error } = await supabase.rpc('signup_for_event', { p_event_id: ev.id });
           if (error) {
             console.error('Ошибка записи на мероприятие:', error);
-            alert('Не удалось записаться: ' + error.message);
+            alert(t('events.signupError', { msg: error.message }));
             btn.disabled = false;
             return;
           }
 
           if (result === 'full') {
-            alert('Места кончились.');
+            alert(t('events.fullAlert'));
           } else if (result === 'no_auth') {
-            alert('Войдите в аккаунт, чтобы записаться.');
+            alert(t('events.signupNeedAuth'));
           } else if (result === 'no_event') {
-            alert('Мероприятие не найдено. Обновите страницу.');
+            alert(t('events.notFound'));
           } else if (result !== 'ok' && result !== 'already') {
-            alert('Не удалось записаться: непонятный ответ базы.');
+            alert(t('events.signupBadAnswer'));
           }
 
           loadEvents();
@@ -1217,26 +1240,26 @@ window.addEventListener('load', function () {
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'card-edit';
-        editBtn.textContent = 'Редактировать';
+        editBtn.textContent = t('common.edit');
         editBtn.addEventListener('click', () => openEventModal(ev));
         card.appendChild(editBtn);
 
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.className = 'card-delete';
-        deleteBtn.textContent = 'Удалить';
+        deleteBtn.textContent = t('common.delete');
         deleteBtn.addEventListener('click', async () => {
-          if (!confirm('Удалить мероприятие «' + (ev.title || '') + '»?')) return;
+          if (!confirm(t('events.confirmDelete', { title: ev.title || '' }))) return;
 
           const { data: removed, error } = await supabase.from('events').delete().eq('id', ev.id).select();
           if (error) {
             console.error('Ошибка удаления мероприятия:', error);
-            alert('Не удалось удалить мероприятие: ' + error.message);
+            alert(t('events.deleteError', { msg: error.message }));
             return;
           }
           if (!removed || !removed.length) {
             console.error('Удаление мероприятия не сработало: база не удалила строку.');
-            alert('Не удалось удалить мероприятие: база не разрешает удаление.');
+            alert(t('events.deleteDenied'));
             return;
           }
           loadEvents();
@@ -1245,24 +1268,24 @@ window.addEventListener('load', function () {
 
         const people = document.createElement('div');
         people.className = 'event-card__people';
-        people.textContent = 'Загрузка списка…';
+        people.textContent = t('events.peopleLoading');
         card.appendChild(people);
 
         supabase.rpc('event_participants', { p_event_id: ev.id }).then(({ data, error }) => {
           people.textContent = '';
           if (error) {
             console.error('Ошибка загрузки списка записавшихся:', error);
-            people.textContent = 'Список записавшихся не загрузился.';
+            people.textContent = t('events.peopleError');
             return;
           }
           if (!data || !data.length) {
-            people.textContent = 'Пока никто не записался.';
+            people.textContent = t('events.peopleEmpty');
             return;
           }
 
           const label = document.createElement('p');
           label.className = 'event-card__people-title';
-          label.textContent = 'Записались: ' + data.length;
+          label.textContent = t('events.peopleTitle', { n: data.length });
           people.appendChild(label);
 
           data.forEach(person => {
@@ -1286,7 +1309,7 @@ window.addEventListener('load', function () {
       addBtn = document.createElement('button');
       addBtn.id = 'btn-add-menu';
       addBtn.className = 'btn-add moderator-only';
-      addBtn.textContent = ' Добавить блюдо';
+      addBtn.textContent = t('menu.add');
       menuContainer.insertBefore(addBtn, menuContainer.children[1]);
     }
 
@@ -1307,26 +1330,41 @@ window.addEventListener('load', function () {
       data.forEach(m => {
         const card = document.createElement('article');
         card.className = 'menu-card';
-        card.innerHTML = `
-          <img src="${m.image_url || '#'}" alt="${m.title}" class="menu-img" style="object-fit: cover;">
-          <div class="menu-card__body">
-            <h3 class="menu-title">${m.title}</h3>
-            <p class="menu-text">${m.description}</p>
-          </div>
-        `;
+
+        const img = document.createElement('img');
+        img.className = 'menu-img';
+        img.style.objectFit = 'cover';
+        img.src = m.image_url || '#';
+        img.alt = m.title || '';
+        card.appendChild(img);
+
+        const body = document.createElement('div');
+        body.className = 'menu-card__body';
+
+        const heading = document.createElement('h3');
+        heading.className = 'menu-title';
+        setTranslated(heading, m.title || '');
+        body.appendChild(heading);
+
+        const desc = document.createElement('p');
+        desc.className = 'menu-text';
+        setTranslated(desc, m.description || '');
+        body.appendChild(desc);
+
+        card.appendChild(body);
 
         if (isModerator) {
           const deleteBtn = document.createElement('button');
           deleteBtn.type = 'button';
           deleteBtn.className = 'card-delete';
-          deleteBtn.textContent = 'Удалить';
+          deleteBtn.textContent = t('common.delete');
           deleteBtn.addEventListener('click', async () => {
-            if (!confirm('Удалить блюдо «' + (m.title || '') + '»?')) return;
+            if (!confirm(t('menu.confirmDelete', { title: m.title || '' }))) return;
 
             const { error } = await supabase.from('menu').delete().eq('id', m.id);
             if (error) {
               console.error('Ошибка удаления блюда:', error);
-              alert('Не удалось удалить блюдо: ' + error.message);
+              alert(t('menu.deleteError', { msg: error.message }));
               return;
             }
             loadMenu();
@@ -1363,33 +1401,33 @@ window.addEventListener('load', function () {
       const houseText = houseInput ? String(houseInput.value || '').trim() : '';
       let houseNumber = null;
       if (!houseText) {
-        alert('Укажите номер домика для мастер-класса: целое число от 1 до 7.');
+        alert(t('events.needHouse'));
         return;
       }
       houseNumber = parseInt(houseText, 10);
       if (!houseNumber || houseNumber < 1 || houseNumber > 7) {
-        alert('Укажите номер домика: целое число от 1 до 7.');
+        alert(t('events.badHouse'));
         return;
       }
 
       if (!title) {
-        alert('Введите название мероприятия.');
+        alert(t('events.needTitle'));
         return;
       }
       if (!startInput.value) {
-        alert('Укажите время начала.');
+        alert(t('events.needStart'));
         return;
       }
       if (!endInput.value) {
-        alert('Укажите время окончания.');
+        alert(t('events.needEnd'));
         return;
       }
       if (new Date(endInput.value) <= new Date(startInput.value)) {
-        alert('Время окончания должно быть позже начала.');
+        alert(t('events.badTime'));
         return;
       }
       if (!seats || seats < 1) {
-        alert('Укажите количество мест: целое число от 1.');
+        alert(t('events.needSeats'));
         return;
       }
 
@@ -1416,36 +1454,36 @@ window.addEventListener('load', function () {
 
         if (error) {
           console.error('Ошибка изменения мероприятия:', error);
-          alert('Не удалось сохранить мероприятие: ' + error.message);
+          alert(t('events.saveError', { msg: error.message }));
           return;
         }
         if (result === 'no_rights') {
-          alert('Менять мероприятия может только модератор.');
+          alert(t('events.onlyModerator'));
           return;
         }
         if (result === 'no_auth') {
-          alert('Войдите в аккаунт.');
+          alert(t('common.needAuth'));
           return;
         }
         if (result === 'no_event') {
-          alert('Мероприятие не найдено. Обновите страницу.');
+          alert(t('events.notFound'));
           return;
         }
         if (result === 'bad_seats') {
-          alert('Количество мест должно быть не меньше 1.');
+          alert(t('events.badSeats'));
           return;
         }
         if (result === 'bad_time') {
-          alert('Время окончания должно быть позже начала.');
+          alert(t('events.badTime'));
           return;
         }
         if (typeof result === 'string' && result.indexOf('too_many:') === 0) {
           const taken = result.split(':')[1];
-          alert('Нельзя поставить ' + seats + ' ' + seatsWord(seats) + ': уже записались ' + taken + ' человек. Сначала освободите места.');
+          alert(t('events.tooMany', { seats: seats, word: seatsWord(seats), taken: taken }));
           return;
         }
         if (result !== 'ok') {
-          alert('Не удалось сохранить мероприятие: непонятный ответ базы.');
+          alert(t('events.saveBadAnswer'));
           return;
         }
         // Номер домика храним отдельно: функция update_event меняет только время и места.
@@ -1455,14 +1493,14 @@ window.addEventListener('load', function () {
           .eq('id', editingEventId);
         if (houseError) {
           console.error('Ошибка сохранения номера домика:', houseError);
-          alert('Не удалось сохранить номер домика: ' + houseError.message);
+          alert(t('events.houseSaveError', { msg: houseError.message }));
           return;
         }
       } else {
         const { error } = await supabase.from('events').insert(payload);
         if (error) {
           console.error('Ошибка создания мероприятия:', error);
-          alert('Не удалось создать мероприятие: ' + error.message);
+          alert(t('events.createError', { msg: error.message }));
           return;
         }
       }
@@ -1475,7 +1513,7 @@ window.addEventListener('load', function () {
       if (houseInput) houseInput.value = '';
       editingEventId = null;
       const heading = document.getElementById('modal-add-event-title');
-      if (heading) heading.textContent = 'Добавить мероприятие';
+      if (heading) heading.textContent = t('events.add');
       document.getElementById('modal-add-event').classList.remove('is-open');
       loadEvents();
     }
@@ -1487,7 +1525,7 @@ window.addEventListener('load', function () {
       if (!rows.length) {
         const empty = document.createElement('p');
         empty.className = 'featured-news-empty';
-        empty.textContent = 'Новостей пока нет.';
+        empty.textContent = t('news.featuredEmpty');
         list.appendChild(empty);
       }
 
@@ -1502,7 +1540,7 @@ window.addEventListener('load', function () {
         box.checked = !!n.is_featured;
 
         const text = document.createElement('span');
-        text.textContent = n.title || 'Без названия';
+        text.textContent = n.title || t('news.noTitle');
 
         label.appendChild(box);
         label.appendChild(text);
@@ -1518,7 +1556,7 @@ window.addEventListener('load', function () {
       const clear = await supabase.from('news').update({ is_featured: false }).eq('is_featured', true);
       if (clear.error) {
         console.error('Ошибка выбора главных новостей:', clear.error);
-        alert('Не удалось сохранить главные новости: ' + clear.error.message);
+        alert(t('news.featuredError', { msg: clear.error.message }));
         return;
       }
 
@@ -1526,7 +1564,7 @@ window.addEventListener('load', function () {
         const set = await supabase.from('news').update({ is_featured: true }).in('id', chosenIds);
         if (set.error) {
           console.error('Ошибка выбора главных новостей:', set.error);
-          alert('Не удалось сохранить главные новости: ' + set.error.message);
+          alert(t('news.featuredError', { msg: set.error.message }));
           return;
         }
       }
@@ -1543,7 +1581,7 @@ window.addEventListener('load', function () {
       const file = fileInput.files[0];
 
       if (!title) {
-        alert('Введите заголовок новости.');
+        alert(t('news.needTitle'));
         titleInput.focus();
         return;
       }
@@ -1562,13 +1600,13 @@ window.addEventListener('load', function () {
         const retry = await supabase.from('news').insert(payload);
         error = retry.error;
         if (!error) {
-          alert('Новость сохранена без картинки: в таблице news нет столбца image_url. Добавьте его в Supabase, чтобы картинки сохранялись.');
+          alert(t('news.savedNoImage'));
         }
       }
 
       if (error) {
         console.error('Ошибка сохранения новости:', error);
-        alert('Не удалось сохранить новость: ' + error.message);
+        alert(t('news.saveError', { msg: error.message }));
         return;
       }
 
@@ -1587,7 +1625,7 @@ window.addEventListener('load', function () {
       const file = fileInput.files[0];
 
       if (!title) {
-        alert('Введите название блюда.');
+        alert(t('menu.needTitle'));
         titleInput.focus();
         return;
       }
@@ -1604,13 +1642,13 @@ window.addEventListener('load', function () {
         const retry = await supabase.from('menu').insert(payload);
         error = retry.error;
         if (!error) {
-          alert('Блюдо сохранено без картинки: в таблице menu нет столбца image_url.');
+          alert(t('menu.savedNoImage'));
         }
       }
 
       if (error) {
         console.error('Ошибка сохранения блюда:', error);
-        alert('Не удалось сохранить блюдо: ' + error.message);
+        alert(t('menu.saveError', { msg: error.message }));
         return;
       }
 
@@ -1624,13 +1662,13 @@ window.addEventListener('load', function () {
 
   btnRegister?.addEventListener('click', async () => {
     const { error } = await supabase.auth.signUp({ email: emailInput.value, password: passInput.value });
-    if (error) statusEl.textContent = 'Ошибка: ' + error.message;
-    else statusEl.textContent = 'Успешно! Теперь войдите.';
+    if (error) statusEl.textContent = t('auth.error', { msg: error.message });
+    else statusEl.textContent = t('auth.registered');
   });
 
   btnLogin?.addEventListener('click', async () => {
     const { error } = await supabase.auth.signInWithPassword({ email: emailInput.value, password: passInput.value });
-    if (error) statusEl.textContent = 'Ошибка: ' + error.message;
+    if (error) statusEl.textContent = t('auth.error', { msg: error.message });
     else { statusEl.textContent = ''; updateUI(); }
   });
 
@@ -1651,7 +1689,7 @@ window.addEventListener('load', function () {
       if (userNickname) {
         const email = session.user.email;
         const nick = email.split('@')[0];
-        userNickname.textContent = `Привет, ${nick}!`;
+        userNickname.textContent = t('auth.hello', { nick: nick });
         if (userEmail) userEmail.textContent = email;
       }
       
@@ -1670,7 +1708,7 @@ window.addEventListener('load', function () {
       if (pointsTotalEl) pointsTotalEl.textContent = '0';
       if (pointsEmptyEl) {
         pointsEmptyEl.hidden = false;
-        pointsEmptyEl.textContent = 'Пакуль няма балаў. Сканіруйце QR-коды на статуях.';
+        pointsEmptyEl.textContent = t('account.pointsEmpty');
       }
       window.currentUserRole = null;
     }
@@ -1699,8 +1737,8 @@ window.addEventListener('load', function () {
   }
 
   function photoAuthorText(photo) {
-    const author = photo.author || 'Гость';
-    return photo.is_mine ? 'Автор: ' + author + ' (вы)' : 'Автор: ' + author;
+    const author = photo.author || t('photos.guest');
+    return photo.is_mine ? t('photos.authorMe', { author: author }) : t('photos.author', { author: author });
   }
 
   function createPhotoItem(photo) {
@@ -1710,7 +1748,7 @@ window.addEventListener('load', function () {
     const img = document.createElement('img');
     img.src = photo.image_url;
     img.className = 'account-photo__img';
-    img.alt = 'Фото';
+    img.alt = t('photos.alt');
 
     const caption = document.createElement('p');
     caption.className = 'account-photo__caption';
@@ -1749,7 +1787,7 @@ window.addEventListener('load', function () {
   function renderPhotos() {
     // Во вкладке «Ваши фото» — все фото, в личном кабинете — только свои.
     const myPhotos = allPhotos.filter(p => p.is_mine);
-    renderPhotoList(gallery, allPhotos, 'Пакуль няма фота.');
+    renderPhotoList(gallery, allPhotos, t('photos.empty'));
     renderPhotoList(accountGallery, myPhotos, '');
     // Плашка «Тут пакуль пуста.» не нужна, когда в кабинете уже есть фото.
     if (accountEmptyText) accountEmptyText.hidden = myPhotos.length > 0;
@@ -1760,7 +1798,7 @@ window.addEventListener('load', function () {
   photoInput?.addEventListener('change', async () => {
     if (!photoInput.files || !photoInput.files.length) return;
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { alert('Войдите в аккаунт, чтобы загрузить фото.'); return; }
+    if (!session) { alert(t('photos.needAuth')); return; }
 
     Array.from(photoInput.files).forEach(file => {
       if (!file.type.startsWith('image/')) return;
@@ -1798,15 +1836,15 @@ window.addEventListener('load', function () {
     data.forEach(route => {
       const item = document.createElement('div'); item.className = 'route-item';
       const info = document.createElement('div'); info.className = 'route-item__info';
-      const title = document.createElement('p'); title.className = 'route-item__title'; title.textContent = route.name || 'Маршрут';
-      const date = document.createElement('p'); date.className = 'route-item__date'; date.textContent = new Date(route.created_at).toLocaleString('ru-RU');
+      const title = document.createElement('p'); title.className = 'route-item__title'; title.textContent = route.name || t('account.routeDefault');
+      const date = document.createElement('p'); date.className = 'route-item__date'; date.textContent = new Date(route.created_at).toLocaleString(langLocale());
       info.appendChild(title); info.appendChild(date);
 
       const actions = document.createElement('div'); actions.className = 'route-item__actions';
-      const openBtn = document.createElement('button'); openBtn.className = 'route-item__btn'; openBtn.textContent = 'Открыть';
+      const openBtn = document.createElement('button'); openBtn.className = 'route-item__btn'; openBtn.textContent = t('common.open');
       openBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('route:open', { detail: { points: route.points } })));
 
-      const delBtn = document.createElement('button'); delBtn.className = 'route-item__btn route-item__btn--delete'; delBtn.textContent = 'Удалить';
+      const delBtn = document.createElement('button'); delBtn.className = 'route-item__btn route-item__btn--delete'; delBtn.textContent = t('common.delete');
       delBtn.addEventListener('click', async () => { 
         await supabase.from('user_routes').delete().eq('id', route.id);
         loadRoutes(); 
@@ -1827,7 +1865,7 @@ window.addEventListener('load', function () {
       pointsTotalEl.textContent = '0';
       if (pointsEmptyEl) {
         pointsEmptyEl.hidden = false;
-        pointsEmptyEl.textContent = 'Пакуль няма балаў. Сканіруйце QR-коды на статуях.';
+        pointsEmptyEl.textContent = t('account.pointsEmpty');
       }
       return;
     }
@@ -1843,7 +1881,7 @@ window.addEventListener('load', function () {
       pointsTotalEl.textContent = '0';
       if (pointsEmptyEl) {
         pointsEmptyEl.hidden = false;
-        pointsEmptyEl.textContent = 'Балы не загрузіліся. Праверце табліцу user_points у базе.';
+        pointsEmptyEl.textContent = t('account.pointsError');
       }
       return;
     }
@@ -1856,7 +1894,7 @@ window.addEventListener('load', function () {
     rows.forEach(row => {
       const line = document.createElement('p');
       line.className = 'account-points__item';
-      line.textContent = statueName(row.statue_id) + ' — ' + row.points + ' балаў';
+      line.textContent = t('account.pointsLine', { name: statueName(row.statue_id), points: row.points, word: pointsWord(row.points) });
       if (pointsListEl) pointsListEl.appendChild(line);
     });
   }
@@ -1871,6 +1909,7 @@ window.addEventListener('load', function () {
     loadRoutes();
   };
 
+  window.addEventListener('park:lang', () => updateUI());
   supabase.auth.onAuthStateChange(() => updateUI());
   updateUI();
 });
@@ -1910,7 +1949,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showResult(text) {
     result.hidden = false;
-    result.textContent = 'Вынік: ' + prettyLink(text);
+    result.textContent = t('qr.result', { text: prettyLink(text) });
     const isLink = /^https?:\/\//i.test(text);
     openLink.hidden = !isLink;
     if (isLink) openLink.href = text;
@@ -1939,7 +1978,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
       pointsEl.hidden = false;
-      pointsEl.textContent = 'Гэта статуя «' + statueName(id) + '». Балы налічваюцца ў асабістым кабінеце. Увайдзіце ў акаўнт.';
+      pointsEl.textContent = t('qr.needAuthStatue', { name: statueName(id) });
       return;
     }
 
@@ -1951,19 +1990,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (error) {
       console.error('Ошибка начисления баллов:', error);
       pointsEl.hidden = false;
-      pointsEl.textContent = 'Не ўдалося захаваць балы: ' + error.message;
+      pointsEl.textContent = t('qr.pointsError', { msg: error.message });
       return;
     }
 
     pointsEl.hidden = false;
     if (data === 'ok') {
-      pointsEl.textContent = 'Статуя «' + statueName(id) + '»: +' + STATUE_POINTS + ' балаў. Балы ў асабістым кабінеце.';
+      pointsEl.textContent = t('qr.gotPoints', { name: statueName(id), points: STATUE_POINTS });
     } else if (data === 'already') {
-      pointsEl.textContent = 'За статую «' + statueName(id) + '» балы ўжо налічаны.';
+      pointsEl.textContent = t('qr.already', { name: statueName(id) });
     } else if (data === 'no_auth') {
-      pointsEl.textContent = 'Увайдзіце ў акаўнт, каб атрымаць балы.';
+      pointsEl.textContent = t('qr.needAuth');
     } else {
-      pointsEl.textContent = 'Не ўдалося захаваць балы: незразумелы адказ базы.';
+      pointsEl.textContent = t('qr.badAnswer');
     }
 
     if (typeof window.refreshPoints === 'function') window.refreshPoints();
@@ -2005,13 +2044,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   async function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showError('Камера недаступная ў гэтым браўзеры.');
+      showError(t('qr.noCamera'));
       return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
     } catch (err) {
-      showError('Не ўдалося ўключыць камеру. Дазвольце доступ да камеры.');
+      showError(t('qr.cameraError'));
       return;
     }
     video.srcObject = stream;
@@ -2057,7 +2096,7 @@ document.addEventListener('DOMContentLoaded', function () {
     stopCamera();
     const text = await scanImage(file);
     if (text) showResult(text);
-    else showError('QR-код на гэтым фота не знойдзены.');
+    else showError(t('qr.noQr'));
   });
 
   document.querySelectorAll('.nav-link').forEach(link => {
