@@ -163,6 +163,7 @@
       'qr.pointsError': 'Не удалось сохранить баллы: {msg}',
       'qr.gotPoints': 'Статуя «{name}»: +{points} баллов. Баллы в личном кабинете.',
       'qr.already': 'За статую «{name}» баллы уже начислены.',
+      'qr.limit': 'Набрано максимум баллов (20).',
       'qr.needAuth': 'Войдите в аккаунт, чтобы получить баллы.',
       'qr.badAnswer': 'Не удалось сохранить баллы: непонятный ответ базы.',
 
@@ -382,6 +383,7 @@
       'qr.pointsError': 'Не ўдалося захаваць балы: {msg}',
       'qr.gotPoints': 'Статуя «{name}»: +{points} балаў. Балы ў асабістым кабінеце.',
       'qr.already': 'За статую «{name}» балы ўжо налічаны.',
+      'qr.limit': 'Набрана максімум балаў (20).',
       'qr.needAuth': 'Увайдзіце ў акаўнт, каб атрымаць балы.',
       'qr.badAnswer': 'Не ўдалося захаваць балы: незразумелы адказ базы.',
 
@@ -601,6 +603,7 @@
       'qr.pointsError': 'Could not save the points: {msg}',
       'qr.gotPoints': '“{name}” statue: +{points} points. The points are in your account.',
       'qr.already': 'You already have points for the “{name}” statue.',
+      'qr.limit': 'You have the maximum number of points (20).',
       'qr.needAuth': 'Log in to get points.',
       'qr.badAnswer': 'Could not save the points: unclear answer from the database.',
 

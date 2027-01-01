@@ -1999,6 +1999,8 @@ document.addEventListener('DOMContentLoaded', function () {
       pointsEl.textContent = t('qr.gotPoints', { name: statueName(id), points: STATUE_POINTS });
     } else if (data === 'already') {
       pointsEl.textContent = t('qr.already', { name: statueName(id) });
+    } else if (data === 'limit') {
+      pointsEl.textContent = t('qr.limit');
     } else if (data === 'no_auth') {
       pointsEl.textContent = t('qr.needAuth');
     } else {
